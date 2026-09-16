@@ -3,9 +3,9 @@ import { formatPercent } from '../lib/format.js';
 
 function definition(kind) {
   if (kind === 'maintenance') {
-    return '생활비를 쓰면서도 물가를 고려해 은퇴할 때의 자산가치를 유지';
+    return '기대수명 시점에도 물가를 고려한 은퇴 당시 자산가치를 유지';
   }
-  return '원금까지 생활비에 사용하되 기대수명 전에는 자산이 고갈되지 않음';
+  return '원금까지 사용하되 기대수명 이전에는 자산이 고갈되지 않음';
 }
 
 export default function PlanCard({ subtitle, result, tone, delta, kind, simulationCount }) {

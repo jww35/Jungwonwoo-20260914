@@ -113,9 +113,9 @@ export function runSimulation(rawInput, { summaryOnly = false } = {}) {
     const endingBalance = safe + equity;
     if (!summaryOnly) endingBalances[pathIndex] = endingBalance;
 
-    // 자산 활용: 기대수명 전에 고갈되지 않으면 성공.
+    // 원금 사용: 기대수명 전에 고갈되지 않으면 성공.
     const utilizationSuccess = !depleted;
-    // 자산 유지: 자산 활용 조건 + 기대수명 시 실질자산이 은퇴 시점 이상.
+    // 자산 유지: 원금 사용 조건 + 기대수명 시 실질자산이 은퇴 시점 이상.
     const maintenanceSuccess = utilizationSuccess && endingBalance + 1e-6 >= retirementBalance;
 
     if (utilizationSuccess) utilizationSuccessCount += 1;
@@ -155,13 +155,13 @@ export function runSimulation(rawInput, { summaryOnly = false } = {}) {
       successRate: maintenanceSuccessCount / assumptions.simulationCount,
       retirementMedian: Math.round(retirementMedian),
       endingMedian: Math.round(endingMedian),
-      definition: '원하는 생활비를 쓰면서 기대수명 시점에도 은퇴 당시 실질자산을 유지',
+      definition: '기대수명 시점에도 물가를 고려한 은퇴 당시 자산가치를 유지',
     },
     utilizationPlan: {
       successRate: utilizationSuccessCount / assumptions.simulationCount,
       retirementMedian: Math.round(retirementMedian),
       endingMedian: Math.round(endingMedian),
-      definition: '원금까지 생활비에 활용하되 기대수명 이전에는 금융자산이 고갈되지 않음',
+      definition: '원금까지 사용하되 기대수명 이전에는 자산이 고갈되지 않음',
     },
     chartData,
     summary: {

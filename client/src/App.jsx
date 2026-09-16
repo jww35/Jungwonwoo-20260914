@@ -338,7 +338,7 @@ export default function App() {
             <h1>노후, 감이 아니라<br />확률로 확인하세요.</h1>
             <p>
               현재 자산과 연금을 한 번에 넣고, 10,000개의 미래를 시뮬레이션합니다.<br />
-              자산을 지키는 경우와 원금까지 활용하는 경우를 함께 비교해보세요.
+              자산을 지키는 경우와 원금까지 사용하는 경우를 함께 비교해보세요.
             </p>
           </div>
           <div className="hero-facts">
@@ -446,7 +446,7 @@ export default function App() {
                 simulationCount={(baselineResult ?? result).meta.simulationCount}
               />
               <PlanCard
-                subtitle="자산 활용 플랜"
+                subtitle="원금 사용 플랜"
                 result={(baselineResult ?? result).utilizationPlan}
                 tone="green"
                 kind="utilization"
@@ -473,7 +473,7 @@ export default function App() {
                 <div className="median-zero-note">
                   <span>중앙값이 0원이어도 모든 경우에 자산이 고갈된 것은 아닙니다.</span>
                   <InfoTip label="중앙값 0원과 성공확률의 차이">
-                    기대수명 시점 중앙값 0원은 10,000개 시뮬레이션 중 절반 이상에서 자산이 0원이 되었다는 뜻입니다. 나머지 일부 경로에는 자산이 남아 있을 수 있어 자산 활용·유지 플랜의 성공확률이 0%가 아닐 수 있습니다. 성공확률은 각 경로를 하나씩 따로 판정합니다.
+                    기대수명 시점 중앙값 0원은 10,000개 시뮬레이션 중 절반 이상에서 자산이 0원이 되었다는 뜻입니다. 나머지 일부 경로에는 자산이 남아 있을 수 있어 원금 사용·자산 유지 플랜의 성공확률이 0%가 아닐 수 있습니다. 성공확률은 각 경로를 하나씩 따로 판정합니다.
                   </InfoTip>
                 </div>
               ) : null}
@@ -514,7 +514,7 @@ export default function App() {
                         <strong>자산 유지 플랜</strong><span>생활하면서 자산도 지키기</span>
                       </button>
                       <button type="button" className={targetPlan === 'utilization' ? 'active' : ''} onClick={() => changeTargetPlan('utilization')}>
-                        <strong>자산 활용 플랜</strong><span>가진 자산으로 평생 버티기</span>
+                        <strong>원금 사용 플랜</strong><span>원금까지 사용해 기대수명까지 생활하기</span>
                       </button>
                     </div>
                   </div>
@@ -532,7 +532,7 @@ export default function App() {
                       />
                       <span>%</span>
                     </div>
-                    <small>현재 {targetPlan === 'maintenance' ? '자산 유지 플랜' : '자산 활용 플랜'} 성공확률은 {formatPercent(currentTargetResult?.successRate)}</small>
+                    <small>현재 {targetPlan === 'maintenance' ? '자산 유지 플랜' : '원금 사용 플랜'} 성공확률은 {formatPercent(currentTargetResult?.successRate)}</small>
                   </label>
                 </div>
 
@@ -591,7 +591,7 @@ export default function App() {
                     ) : (
                       <>
                         <div className="recommendation-title">
-                          <span>{targetPlan === 'maintenance' ? '자산 유지 플랜' : '자산 활용 플랜'} 성공확률 {targetPercent}%를 목표로 할 때</span>
+                          <span>{targetPlan === 'maintenance' ? '자산 유지 플랜' : '원금 사용 플랜'} 성공확률 {targetPercent}%를 목표로 할 때</span>
                           <strong>다른 조건을 그대로 둔 독립적인 조정안입니다.</strong>
                         </div>
                         <div className="recommendation-grid">
@@ -668,12 +668,11 @@ export default function App() {
                 </div>
                 <div className="whatif-outcome">
                   <span>현재 조정 결과</span>
-                  <strong>자산 유지 플랜 {formatPercent(result.maintenancePlan.successRate)} · 자산 활용 플랜 {formatPercent(result.utilizationPlan.successRate)}</strong>
+                  <strong>자산 유지 플랜 {formatPercent(result.maintenancePlan.successRate)} · 원금 사용 플랜 {formatPercent(result.utilizationPlan.successRate)}</strong>
                 </div>
                 <AssetChart data={result.chartData} summary={result.summary} />
               </section>
             ) : null}
-
 
             {whatIfVisible ? (
             <section className="feedback-card">
