@@ -8,36 +8,38 @@ export default function NumberInput({ label, value, onChange, min, max, suffix =
   }, [value]);
 
   function handleChange(event) {
-    const next = event.target.value;
+    const digits = event.target.value.replace(/[^0-9]/g, '');
 
-    if (next === '') {
+    if (digits === '') {
       setDraft('');
       return;
     }
 
-    const parsed = Number(next);
-    if (!Number.isFinite(parsed)) return;
-
-    setDraft(next);
-    onChange(parsed);
+    // 입력 중에는 자유롭게 두고, 포커스를 벗어날 때 범위를 보정한다.
+    setDraft(String(Number(digits)));
   }
 
   function handleBlur() {
     if (draft === '') {
-      onChange(0);
-      setDraft('0');
+      // 나이처럼 0이 유효하지 않은 값은 기존 정상값을 유지한다.
+      setDraft(value == null ? '' : String(value));
       return;
     }
 
     const parsed = Number(draft);
-    if (!Number.isFinite(parsed)) {
-      onChange(0);
-      setDraft('0');
-      return;
-    }
+    const lower = Number.isFinite(Number(min)) ? Number(min) : -Infinity;
+    const upper = Number.isFinite(Number(max)) ? Number(max) : Infinity;
+    const normalized = Math.min(upper, Math.max(lower, parsed));
 
-    onChange(parsed);
-    setDraft(String(parsed));
+    onChange(normalized);
+    setDraft(String(normalized));
+  }
+
+  function handleKeyDown(event) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      event.currentTarget.blur();
+    }
   }
 
   return (
@@ -46,13 +48,13 @@ export default function NumberInput({ label, value, onChange, min, max, suffix =
       <div className="money-input-wrap">
         <input
           className="input"
-          type="number"
+          type="text"
           inputMode="numeric"
+          pattern="[0-9]*"
           value={draft}
-          min={min}
-          max={max}
           onChange={handleChange}
           onBlur={handleBlur}
+          onKeyDown={handleKeyDown}
         />
         <span className="input-suffix">{suffix}</span>
       </div>
