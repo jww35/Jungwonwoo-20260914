@@ -32,7 +32,7 @@ export function validateSimulationInput(input) {
   if (retirementAge <= currentAge) errors.push('은퇴 나이는 현재 나이보다 커야 합니다.');
   if (lifeExpectancy <= retirementAge) errors.push('기대수명은 은퇴 나이보다 커야 합니다.');
   if (lifeExpectancy > 120) errors.push('기대수명은 120세 이하로 입력해 주세요.');
-  if (npsStartAge < currentAge || npsStartAge > lifeExpectancy) errors.push('국민연금 시작 나이를 확인해 주세요.');
+  if (npsStartAge < 56 || npsStartAge > 70 || npsStartAge > lifeExpectancy) errors.push('국민연금 시작 나이는 56~70세 범위에서 기대수명 이하로 입력해 주세요.');
 
   for (const key of [
     'monthlyExpense',
