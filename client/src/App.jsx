@@ -120,6 +120,7 @@ export default function App() {
 
   const [targetPlan, setTargetPlan] = useState('utilization');
   const [targetPercent, setTargetPercent] = useState(80);
+  const [targetPercentDraft, setTargetPercentDraft] = useState('80');
   const [selectedLevers, setSelectedLevers] = useState([]);
   const [decisionSkipped, setDecisionSkipped] = useState(false);
   const [adjustmentResult, setAdjustmentResult] = useState(null);
@@ -135,6 +136,23 @@ export default function App() {
   const whatIfRef = useRef(null);
 
   const setValue = (key, value) => setForm((previous) => ({ ...previous, [key]: value }));
+
+  function setCurrentAge(value) {
+    setForm((previous) => {
+      const currentAge = value;
+      const retirementAge = Math.max(previous.retirementAge, currentAge + 1);
+      const lifeExpectancy = Math.max(previous.lifeExpectancy, retirementAge + 1);
+      return { ...previous, currentAge, retirementAge, lifeExpectancy };
+    });
+  }
+
+  function setRetirementAge(value) {
+    setForm((previous) => ({
+      ...previous,
+      retirementAge: value,
+      lifeExpectancy: Math.max(previous.lifeExpectancy, value + 1),
+    }));
+  }
 
   const totalAssets = useMemo(
     () => form.cashAssets + form.stockAssets + form.retirementPensionAssets + form.privatePensionAssets,
@@ -158,6 +176,7 @@ export default function App() {
         });
         setTargetPlan('utilization');
         setTargetPercent(80);
+        setTargetPercentDraft('80');
         setSelectedLevers([]);
         setDecisionSkipped(false);
         setAdjustmentResult(null);
@@ -245,10 +264,26 @@ export default function App() {
 
   function changeTargetPercent(value) {
     setTargetPercent(value);
+    setTargetPercentDraft(String(value));
     setAdjustmentResult(null);
     setAdjustmentError('');
     setWhatIfVisible(false);
     resetWhatIfToBaseline();
+  }
+
+  function handleTargetPercentChange(event) {
+    const digits = event.target.value.replace(/[^0-9]/g, '');
+    setTargetPercentDraft(digits === '' ? '' : String(Number(digits)));
+  }
+
+  function commitTargetPercent() {
+    if (targetPercentDraft === '') {
+      setTargetPercentDraft(String(targetPercent));
+      return;
+    }
+
+    const normalized = Math.min(99, Math.max(1, Number(targetPercentDraft)));
+    changeTargetPercent(normalized);
   }
 
   function toggleLever(key) {
@@ -365,8 +400,8 @@ export default function App() {
             {sampleLoading ? <div className="loading-strip"><span /></div> : null}
 
             <Section step="01" title="노후 계획" description="생활비는 현재가치 기준으로 입력합니다.">
-              <NumberInput label="현재 나이" value={form.currentAge} onChange={(value) => setValue('currentAge', value)} min={18} max={80} />
-              <NumberInput label="희망 은퇴 나이" value={form.retirementAge} onChange={(value) => setValue('retirementAge', value)} min={form.currentAge + 1} max={80} />
+              <NumberInput label="현재 나이" value={form.currentAge} onChange={setCurrentAge} min={18} max={79} />
+              <NumberInput label="희망 은퇴 나이" value={form.retirementAge} onChange={setRetirementAge} min={form.currentAge + 1} max={80} />
               <NumberInput label="기대수명" value={form.lifeExpectancy} onChange={(value) => setValue('lifeExpectancy', value)} min={form.retirementAge + 1} max={120} />
               <MoneyInput label="희망 월 노후생활비" value={form.monthlyExpense} onChange={(value) => setValue('monthlyExpense', value)} helper="기본값 198만원 · 국민연금연구원 · 1인 적정 노후생활비 기준" />
             </Section>
@@ -523,14 +558,17 @@ export default function App() {
                     <div className="percent-input-wrap">
                       <input
                         className="percent-input"
-                        type="number"
-                        min="1"
-                        max="99"
-                        step="1"
-                        value={targetPercent}
-                        onChange={(event) => changeTargetPercent(event.target.value === '' ? '' : Number(event.target.value))}
-                        onBlur={() => {
-                          if (targetPercent === '') changeTargetPercent(0);
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        value={targetPercentDraft}
+                        onChange={handleTargetPercentChange}
+                        onBlur={commitTargetPercent}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter') {
+                            event.preventDefault();
+                            event.currentTarget.blur();
+                          }
                         }}
                       />
                       <span>%</span>
