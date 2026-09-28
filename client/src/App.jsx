@@ -529,6 +529,9 @@ export default function App() {
                         step="1"
                         value={targetPercent}
                         onChange={(event) => changeTargetPercent(event.target.value === '' ? '' : Number(event.target.value))}
+                        onBlur={() => {
+                          if (targetPercent === '') changeTargetPercent(0);
+                        }}
                       />
                       <span>%</span>
                     </div>
