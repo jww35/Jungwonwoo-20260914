@@ -394,7 +394,7 @@ export default function App() {
 
             <Section step="03" title="앞으로의 준비" description="국민연금과 추가저축을 함께 반영합니다.">
               <MoneyInput label="예상 국민연금 월 수령액" value={form.npsMonthly} onChange={(value) => setValue('npsMonthly', value)} helper="현재가치 기준" />
-              <NumberInput label="국민연금 수령 시작" value={form.npsStartAge} onChange={(value) => setValue('npsStartAge', value)} min={form.currentAge} max={form.lifeExpectancy} />
+              <NumberInput label="국민연금 수령 시작" value={form.npsStartAge} onChange={(value) => setValue('npsStartAge', value)} min={56} max={70} helper="조기·연기연금 포함 · 실제 가능 연령은 출생연도·수급요건에 따라 다름" />
               <MoneyInput label="월 추가 저축·투자액" value={form.monthlyContribution} onChange={(value) => setValue('monthlyContribution', value)} helper="현재부터 은퇴 직전까지만 반영" />
             </Section>
 
