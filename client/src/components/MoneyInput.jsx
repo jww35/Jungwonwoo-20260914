@@ -9,14 +9,14 @@ export default function MoneyInput({ label, value, onChange, helper, suffix = 'ì
   }, [value]);
 
   function handleChange(event) {
-    const next = event.target.value;
+    const digits = event.target.value.replace(/[^0-9]/g, '');
 
-    if (next === '') {
+    if (digits === '') {
       setDraft('');
       return;
     }
 
-    const parsed = Math.max(min, parseInputNumber(next));
+    const parsed = Math.max(min, parseInputNumber(digits));
     setDraft(formatInputNumber(parsed));
     onChange(parsed);
   }
@@ -39,7 +39,9 @@ export default function MoneyInput({ label, value, onChange, helper, suffix = 'ì
       <div className="money-input-wrap">
         <input
           className="input money-input"
+          type="text"
           inputMode="numeric"
+          pattern="[0-9,]*"
           value={draft}
           onChange={handleChange}
           onBlur={handleBlur}
