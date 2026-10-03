@@ -6,7 +6,7 @@ import PlanCard from './components/PlanCard.jsx';
 import WhatIfSlider from './components/WhatIfSlider.jsx';
 import InfoTip from './components/InfoTip.jsx';
 import { calculateAdjustments as requestAdjustments, simulateRetirement } from './lib/api.js';
-import { formatAssetWon, formatMonthlyWon, formatPercent } from './lib/format.js';
+import { formatAssetWon, formatInputAssetWon, formatMonthlyWon, formatPercent } from './lib/format.js';
 
 const DEFAULT_FORM = {
   currentAge: 52,
@@ -428,7 +428,7 @@ export default function App() {
               <MoneyInput label="희망 월 노후생활비" value={form.monthlyExpense} onChange={(value) => setValue('monthlyExpense', value)} helper="기본값 198만원 · 국민연금연구원 · 1인 적정 노후생활비 기준" />
             </Section>
 
-            <Section step="02" title="현재 자산" description={`현재 입력 자산 합계 ${formatAssetWon(totalAssets)}`}>
+            <Section step="02" title="현재 자산" description={`현재 입력 자산 합계 ${formatInputAssetWon(totalAssets)}`}>
               <MoneyInput label="현금·예적금" value={form.cashAssets} onChange={(value) => setValue('cashAssets', value)} />
               <MoneyInput label="주식·ETF" value={form.stockAssets} onChange={(value) => setValue('stockAssets', value)} />
               <MoneyInput label="퇴직연금·IRP" value={form.retirementPensionAssets} onChange={(value) => setValue('retirementPensionAssets', value)} />
