@@ -404,9 +404,7 @@ export default function App() {
                 value={form.currentAge}
                 onChange={(value) => setValue('currentAge', value)}
                 min={18}
-                max={79}
                 minError="현재 나이는 18세 이상으로 입력해 주세요."
-                maxError="현재 나이는 79세 이하로 입력해 주세요."
                 onValidityChange={(valid) => setNumberValid('currentAge', valid)}
               />
               <NumberInput
@@ -414,9 +412,7 @@ export default function App() {
                 value={form.retirementAge}
                 onChange={(value) => setValue('retirementAge', value)}
                 min={form.currentAge + 1}
-                max={80}
                 minError="은퇴 나이는 현재 나이보다 늦어야 합니다."
-                maxError="은퇴 나이는 80세 이하로 입력해 주세요."
                 onValidityChange={(valid) => setNumberValid('retirementAge', valid)}
               />
               <NumberInput
@@ -426,7 +422,7 @@ export default function App() {
                 min={form.retirementAge + 1}
                 max={120}
                 minError="기대수명은 은퇴 나이보다 늦어야 합니다."
-                maxError="기대수명은 120세 이하로 입력해 주세요."
+                maxError="MVP에서는 기대수명을 120세까지 계산할 수 있습니다."
                 onValidityChange={(valid) => setNumberValid('lifeExpectancy', valid)}
               />
               <MoneyInput label="희망 월 노후생활비" value={form.monthlyExpense} onChange={(value) => setValue('monthlyExpense', value)} helper="기본값 198만원 · 국민연금연구원 · 1인 적정 노후생활비 기준" />
@@ -459,9 +455,9 @@ export default function App() {
                 label="국민연금 수령 시작"
                 value={form.npsStartAge}
                 onChange={(value) => setValue('npsStartAge', value)}
-                min={56}
+                min={55}
                 max={Math.min(70, form.lifeExpectancy)}
-                minError="국민연금 수령 시작은 56세 이상으로 입력해 주세요."
+                minError="국민연금 수령 시작은 55세 이상으로 입력해 주세요."
                 maxError={form.lifeExpectancy < 70 ? `국민연금 수령 시작은 기대수명(${form.lifeExpectancy}세) 이하여야 합니다.` : '국민연금 수령 시작은 70세 이하로 입력해 주세요.'}
                 helper="조기·연기연금 포함 · 실제 가능 연령은 출생연도·수급요건에 따라 다름"
                 onValidityChange={(valid) => setNumberValid('npsStartAge', valid)}
@@ -718,7 +714,7 @@ export default function App() {
                     label="은퇴 나이"
                     value={whatIf.retirementAge}
                     min={baselineInput.currentAge + 1}
-                    max={Math.min(baselineInput.lifeExpectancy - 1, 80)}
+                    max={baselineInput.lifeExpectancy - 1}
                     step={1}
                     onChange={(value) => setWhatIf((prev) => ({ ...prev, retirementAge: value }))}
                     format={(value) => `${value}세`}
