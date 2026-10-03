@@ -117,6 +117,7 @@ export default function App() {
   const [sampleLoading, setSampleLoading] = useState(false);
   const [error, setError] = useState('');
   const [elapsedMs, setElapsedMs] = useState(null);
+  const [numberValidity, setNumberValidity] = useState({ currentAge: true, retirementAge: true, lifeExpectancy: true, npsStartAge: true });
 
   const [targetPlan, setTargetPlan] = useState('utilization');
   const [targetPercent, setTargetPercent] = useState(80);
@@ -136,28 +137,16 @@ export default function App() {
   const whatIfRef = useRef(null);
 
   const setValue = (key, value) => setForm((previous) => ({ ...previous, [key]: value }));
-
-  function setCurrentAge(value) {
-    setForm((previous) => {
-      const currentAge = value;
-      const retirementAge = Math.max(previous.retirementAge, currentAge + 1);
-      const lifeExpectancy = Math.max(previous.lifeExpectancy, retirementAge + 1);
-      return { ...previous, currentAge, retirementAge, lifeExpectancy };
-    });
-  }
-
-  function setRetirementAge(value) {
-    setForm((previous) => ({
-      ...previous,
-      retirementAge: value,
-      lifeExpectancy: Math.max(previous.lifeExpectancy, value + 1),
-    }));
-  }
+  const setNumberValid = (key, valid) => setNumberValidity((previous) => (
+    previous[key] === valid ? previous : { ...previous, [key]: valid }
+  ));
 
   const totalAssets = useMemo(
     () => form.cashAssets + form.stockAssets + form.retirementPensionAssets + form.privatePensionAssets,
     [form],
   );
+
+  const hasInvalidNumberInput = Object.values(numberValidity).some((valid) => !valid);
 
   async function run(payload, { baseline = false } = {}) {
     setLoading(true);
@@ -196,6 +185,7 @@ export default function App() {
 
   function handleCalculate(event) {
     event.preventDefault();
+    if (hasInvalidNumberInput) return;
     run(form, { baseline: true });
   }
 
@@ -273,18 +263,27 @@ export default function App() {
 
   function handleTargetPercentChange(event) {
     const digits = event.target.value.replace(/[^0-9]/g, '');
-    setTargetPercentDraft(digits === '' ? '' : String(Number(digits)));
+    const next = digits === '' ? '' : String(Number(digits));
+    setTargetPercentDraft(next);
+
+    const numeric = Number(next);
+    if (next !== '' && numeric >= 1 && numeric <= 99) {
+      setTargetPercent(numeric);
+      setAdjustmentResult(null);
+      setAdjustmentError('');
+      setWhatIfVisible(false);
+      resetWhatIfToBaseline();
+    }
   }
 
   function commitTargetPercent() {
     if (targetPercentDraft === '') {
       setTargetPercentDraft(String(targetPercent));
-      return;
     }
-
-    const normalized = Math.min(99, Math.max(1, Number(targetPercentDraft)));
-    changeTargetPercent(normalized);
   }
+
+  const targetPercentInvalid = targetPercentDraft !== ''
+    && (Number(targetPercentDraft) < 1 || Number(targetPercentDraft) > 99);
 
   function toggleLever(key) {
     setSelectedLevers((current) => (
@@ -400,9 +399,36 @@ export default function App() {
             {sampleLoading ? <div className="loading-strip"><span /></div> : null}
 
             <Section step="01" title="노후 계획" description="생활비는 현재가치 기준으로 입력합니다.">
-              <NumberInput label="현재 나이" value={form.currentAge} onChange={setCurrentAge} min={18} max={79} />
-              <NumberInput label="희망 은퇴 나이" value={form.retirementAge} onChange={setRetirementAge} min={form.currentAge + 1} max={80} />
-              <NumberInput label="기대수명" value={form.lifeExpectancy} onChange={(value) => setValue('lifeExpectancy', value)} min={form.retirementAge + 1} max={120} />
+              <NumberInput
+                label="현재 나이"
+                value={form.currentAge}
+                onChange={(value) => setValue('currentAge', value)}
+                min={18}
+                max={79}
+                minError="현재 나이는 18세 이상으로 입력해 주세요."
+                maxError="현재 나이는 79세 이하로 입력해 주세요."
+                onValidityChange={(valid) => setNumberValid('currentAge', valid)}
+              />
+              <NumberInput
+                label="희망 은퇴 나이"
+                value={form.retirementAge}
+                onChange={(value) => setValue('retirementAge', value)}
+                min={form.currentAge + 1}
+                max={80}
+                minError="은퇴 나이는 현재 나이보다 늦어야 합니다."
+                maxError="은퇴 나이는 80세 이하로 입력해 주세요."
+                onValidityChange={(valid) => setNumberValid('retirementAge', valid)}
+              />
+              <NumberInput
+                label="기대수명"
+                value={form.lifeExpectancy}
+                onChange={(value) => setValue('lifeExpectancy', value)}
+                min={form.retirementAge + 1}
+                max={120}
+                minError="기대수명은 은퇴 나이보다 늦어야 합니다."
+                maxError="기대수명은 120세 이하로 입력해 주세요."
+                onValidityChange={(valid) => setNumberValid('lifeExpectancy', valid)}
+              />
               <MoneyInput label="희망 월 노후생활비" value={form.monthlyExpense} onChange={(value) => setValue('monthlyExpense', value)} helper="기본값 198만원 · 국민연금연구원 · 1인 적정 노후생활비 기준" />
             </Section>
 
@@ -429,12 +455,22 @@ export default function App() {
 
             <Section step="03" title="앞으로의 준비" description="국민연금과 추가저축을 함께 반영합니다.">
               <MoneyInput label="예상 국민연금 월 수령액" value={form.npsMonthly} onChange={(value) => setValue('npsMonthly', value)} helper="현재가치 기준" />
-              <NumberInput label="국민연금 수령 시작" value={form.npsStartAge} onChange={(value) => setValue('npsStartAge', value)} min={56} max={70} helper="조기·연기연금 포함 · 실제 가능 연령은 출생연도·수급요건에 따라 다름" />
+              <NumberInput
+                label="국민연금 수령 시작"
+                value={form.npsStartAge}
+                onChange={(value) => setValue('npsStartAge', value)}
+                min={56}
+                max={Math.min(70, form.lifeExpectancy)}
+                minError="국민연금 수령 시작은 56세 이상으로 입력해 주세요."
+                maxError={form.lifeExpectancy < 70 ? `국민연금 수령 시작은 기대수명(${form.lifeExpectancy}세) 이하여야 합니다.` : '국민연금 수령 시작은 70세 이하로 입력해 주세요.'}
+                helper="조기·연기연금 포함 · 실제 가능 연령은 출생연도·수급요건에 따라 다름"
+                onValidityChange={(valid) => setNumberValid('npsStartAge', valid)}
+              />
               <MoneyInput label="월 추가 저축·투자액" value={form.monthlyContribution} onChange={(value) => setValue('monthlyContribution', value)} helper="현재부터 은퇴 직전까지만 반영" />
             </Section>
 
             {error ? <div className="error-box">{error}</div> : null}
-            <button className="primary-button" type="submit" disabled={loading}>
+            <button className="primary-button" type="submit" disabled={loading || hasInvalidNumberInput}>
               {loading && !result ? '10,000개의 미래를 계산하는 중...' : '내 노후 성공확률 확인하기'}
             </button>
             <p className="form-footnote">이 결과는 투자 권유가 아닌 MVP 시뮬레이션이며, 모든 금액은 현재 구매력 기준으로 표시됩니다.</p>
@@ -557,11 +593,12 @@ export default function App() {
                     <span className="target-label">원하는 성공확률은?</span>
                     <div className="percent-input-wrap">
                       <input
-                        className="percent-input"
+                        className={`percent-input ${targetPercentInvalid ? 'input-invalid' : ''}`}
                         type="text"
                         inputMode="numeric"
                         pattern="[0-9]*"
                         value={targetPercentDraft}
+                        aria-invalid={targetPercentInvalid}
                         onChange={handleTargetPercentChange}
                         onBlur={commitTargetPercent}
                         onKeyDown={(event) => {
@@ -573,6 +610,7 @@ export default function App() {
                       />
                       <span>%</span>
                     </div>
+                    {targetPercentInvalid ? <small className="field-error">목표 성공확률은 1~99%로 입력해 주세요.</small> : null}
                     <small>현재 {targetPlan === 'maintenance' ? '자산 유지 플랜' : '원금 사용 플랜'} 성공확률은 {formatPercent(currentTargetResult?.successRate)}</small>
                   </label>
                 </div>
@@ -611,7 +649,7 @@ export default function App() {
                       })}
                     </div>
                     {adjustmentError ? <div className="error-box adjustment-error">{adjustmentError}</div> : null}
-                    <button className="secondary-button" type="button" onClick={handleAdjustmentCalculation} disabled={adjustmentLoading}>
+                    <button className="secondary-button" type="button" onClick={handleAdjustmentCalculation} disabled={adjustmentLoading || targetPercentInvalid || targetPercentDraft === ''}>
                       {adjustmentLoading ? '필요한 조정폭을 계산하는 중...' : '조정안 계산'}
                     </button>
                   </div>
