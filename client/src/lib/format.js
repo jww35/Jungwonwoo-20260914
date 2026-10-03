@@ -26,6 +26,21 @@ export function formatAssetWon(value) {
   return '0원';
 }
 
+// 사용자가 직접 입력한 현재 자산 합계는 만원 단위로 표시한다.
+export function formatInputAssetWon(value) {
+  const amount = Number(value) || 0;
+  const rounded = Math.round(amount / 10000) * 10000;
+  const sign = rounded < 0 ? '-' : '';
+  const absolute = Math.abs(rounded);
+  const eok = Math.floor(absolute / 100000000);
+  const man = Math.round((absolute % 100000000) / 10000);
+
+  if (eok > 0 && man > 0) return `${sign}${eok.toLocaleString('ko-KR')}억 ${man.toLocaleString('ko-KR')}만 원`;
+  if (eok > 0) return `${sign}${eok.toLocaleString('ko-KR')}억 원`;
+  if (man > 0) return `${sign}${man.toLocaleString('ko-KR')}만 원`;
+  return '0원';
+}
+
 export function formatMonthlyWon(value) {
   const man = (Number(value) || 0) / 10000;
   return `월 ${Math.round(man).toLocaleString('ko-KR')}만 원`;
