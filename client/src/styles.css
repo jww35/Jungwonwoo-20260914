@@ -468,3 +468,26 @@ footer { font-size: 13px; }
   font-size: 13px;
   line-height: 1.35;
 }
+
+
+/* Inline input validation */
+.input-invalid {
+  border-color: #d85b5b !important;
+  background: #fffafa;
+}
+.input-invalid:focus {
+  border-color: #d85b5b !important;
+  box-shadow: 0 0 0 3px rgba(216,91,91,.10) !important;
+}
+.field-error {
+  display: block;
+  margin-top: 6px;
+  color: #c94a4a !important;
+  font-size: 13px !important;
+  line-height: 1.45;
+  font-weight: 650;
+}
+.primary-button:disabled,
+.secondary-button:disabled {
+  cursor: not-allowed;
+}
