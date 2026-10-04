@@ -2,32 +2,27 @@ import { MODEL_ASSUMPTIONS } from '../config/modelAssumptions.js';
 import { clamp, lognormalSimpleReturn, mulberry32, normalSample } from './random.js';
 import { percentileSummary, quantile } from './statistics.js';
 
-function withdrawProportionally(buckets, amount) {
-  const total = buckets.directSafe + buckets.directEquity + buckets.managedSafe + buckets.managedEquity;
-  if (amount <= 0) return { ...buckets, depleted: false };
-  if (total + 1e-8 < amount) {
-    return { directSafe: 0, directEquity: 0, managedSafe: 0, managedEquity: 0, depleted: true };
-  }
-  if (total <= 0) {
-    return { directSafe: 0, directEquity: 0, managedSafe: 0, managedEquity: 0, depleted: amount > 0 };
-  }
+function withdrawProportionally(safe, equity, amount) {
+  const total = safe + equity;
+  if (amount <= 0) return { safe, equity, depleted: false };
+  if (total + 1e-8 < amount) return { safe: 0, equity: 0, depleted: true };
+  if (total <= 0) return { safe: 0, equity: 0, depleted: amount > 0 };
 
-  const remainingRatio = Math.max(0, (total - amount) / total);
+  const safeShare = safe / total;
+  const equityShare = equity / total;
   return {
-    directSafe: buckets.directSafe * remainingRatio,
-    directEquity: buckets.directEquity * remainingRatio,
-    managedSafe: buckets.managedSafe * remainingRatio,
-    managedEquity: buckets.managedEquity * remainingRatio,
+    safe: Math.max(0, safe - amount * safeShare),
+    equity: Math.max(0, equity - amount * equityShare),
     depleted: false,
   };
 }
 
-export function rebalanceManagedAssets(managedSafe, managedEquity, allocation) {
-  const total = managedSafe + managedEquity;
-  if (total <= 0) return { managedSafe: 0, managedEquity: 0 };
+export function rebalancePortfolio(safe, equity, allocation) {
+  const total = safe + equity;
+  if (total <= 0) return { safe: 0, equity: 0 };
   return {
-    managedSafe: total * allocation.safe,
-    managedEquity: total * allocation.equity,
+    safe: total * allocation.safe,
+    equity: total * allocation.equity,
   };
 }
 
@@ -52,16 +47,15 @@ function normalizeInput(raw) {
 export function runSimulation(rawInput, { summaryOnly = false } = {}) {
   const input = normalizeInput(rawInput);
   const assumptions = MODEL_ASSUMPTIONS;
-  const allocation = assumptions.pensionAllocation[input.riskProfile];
-  const pensionAssets = input.retirementPensionAssets + input.privatePensionAssets;
+  const allocation = assumptions.portfolioAllocation[input.riskProfile];
 
-  const initialDirectSafe = input.cashAssets;
-  const initialDirectEquity = input.stockAssets;
-  const initialManagedSafe = pensionAssets * allocation.safe;
-  const initialManagedEquity = pensionAssets * allocation.equity;
-  const initialSafe = initialDirectSafe + initialManagedSafe;
-  const initialEquity = initialDirectEquity + initialManagedEquity;
-  const initialTotal = initialSafe + initialEquity;
+  const initialTotal =
+    input.cashAssets
+    + input.stockAssets
+    + input.retirementPensionAssets
+    + input.privatePensionAssets;
+  const initialSafe = initialTotal * allocation.safe;
+  const initialEquity = initialTotal * allocation.equity;
 
   const ages = [];
   for (let age = input.currentAge; age <= input.lifeExpectancy; age += 1) ages.push(age);
@@ -76,10 +70,8 @@ export function runSimulation(rawInput, { summaryOnly = false } = {}) {
   const random = mulberry32(input.seed);
 
   for (let pathIndex = 0; pathIndex < assumptions.simulationCount; pathIndex += 1) {
-    let directSafe = initialDirectSafe;
-    let directEquity = initialDirectEquity;
-    let managedSafe = initialManagedSafe;
-    let managedEquity = initialManagedEquity;
+    let safe = initialSafe;
+    let equity = initialEquity;
     let depleted = false;
     let retirementBalance = 0;
 
@@ -101,42 +93,34 @@ export function runSimulation(rawInput, { summaryOnly = false } = {}) {
       const equityRealReturn = (1 + equityNominalReturn) / (1 + inflation) - 1;
 
       if (!depleted) {
-        directSafe *= 1 + safeRealReturn;
-        directEquity *= 1 + equityRealReturn;
-        managedSafe *= 1 + safeRealReturn;
-        managedEquity *= 1 + equityRealReturn;
+        safe *= 1 + safeRealReturn;
+        equity *= 1 + equityRealReturn;
 
         if (age < input.retirementAge) {
           // 월 추가저축액은 현재가치 기준의 저축 의지로 보고 실질금액을 유지한다.
           const annualContribution = input.monthlyContribution * 12;
-          managedSafe += annualContribution * allocation.safe;
-          managedEquity += annualContribution * allocation.equity;
+          safe += annualContribution * allocation.safe;
+          equity += annualContribution * allocation.equity;
         } else {
           const annualExpense = input.monthlyExpense * 12;
           const annualPension = age >= input.npsStartAge ? input.npsMonthly * 12 : 0;
           const annualWithdrawal = Math.max(0, annualExpense - annualPension);
-          const withdrawal = withdrawProportionally(
-            { directSafe, directEquity, managedSafe, managedEquity },
-            annualWithdrawal,
-          );
-          directSafe = withdrawal.directSafe;
-          directEquity = withdrawal.directEquity;
-          managedSafe = withdrawal.managedSafe;
-          managedEquity = withdrawal.managedEquity;
+          const withdrawal = withdrawProportionally(safe, equity, annualWithdrawal);
+          safe = withdrawal.safe;
+          equity = withdrawal.equity;
           depleted = withdrawal.depleted;
         }
 
         if (!depleted) {
-          // 연금계좌와 추가저축은 선택한 운용성향의 목표비중으로 매년 리밸런싱한다.
-          // 사용자가 직접 입력한 현금·예적금과 주식·ETF는 해당 자산군에 그대로 둔다.
-          const rebalanced = rebalanceManagedAssets(managedSafe, managedEquity, allocation);
-          managedSafe = rebalanced.managedSafe;
-          managedEquity = rebalanced.managedEquity;
+          // 전체 투자 가능 금융자산을 선택한 자산 운용성향의 목표비중으로 매년 리밸런싱한다.
+          const rebalanced = rebalancePortfolio(safe, equity, allocation);
+          safe = rebalanced.safe;
+          equity = rebalanced.equity;
         }
       }
 
       const nextAge = age + 1;
-      const total = directSafe + directEquity + managedSafe + managedEquity;
+      const total = safe + equity;
       if (!summaryOnly) valuesByAge[nextAge - input.currentAge][pathIndex] = total;
 
       if (nextAge === input.retirementAge) {
@@ -145,7 +129,7 @@ export function runSimulation(rawInput, { summaryOnly = false } = {}) {
       }
     }
 
-    const endingBalance = directSafe + directEquity + managedSafe + managedEquity;
+    const endingBalance = safe + equity;
     if (!summaryOnly) endingBalances[pathIndex] = endingBalance;
 
     // 원금 사용: 기대수명 전에 고갈되지 않으면 성공.
