@@ -435,6 +435,7 @@ export default function App() {
               <MoneyInput label="개인연금" value={form.privatePensionAssets} onChange={(value) => setValue('privatePensionAssets', value)} />
               <label className="field field-span-2">
                 <span className="field-label">연금계좌 운용성향</span>
+                <span className="field-helper">퇴직연금·IRP·개인연금과 월 추가저축에 적용 · 매년 목표비중으로 리밸런싱</span>
                 <div className="segment-control">
                   {[
                     ['stable', '안정형', '예적금형 80 · 주식형 20'],
