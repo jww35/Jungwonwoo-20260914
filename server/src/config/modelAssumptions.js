@@ -21,7 +21,7 @@ export const MODEL_ASSUMPTIONS = Object.freeze({
     max: 0.06,
   },
 
-  pensionAllocation: {
+  portfolioAllocation: {
     stable: { safe: 0.8, equity: 0.2 },
     balanced: { safe: 0.5, equity: 0.5 },
     aggressive: { safe: 0.2, equity: 0.8 },
