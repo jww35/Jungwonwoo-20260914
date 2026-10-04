@@ -401,6 +401,7 @@ export default function App() {
             <Section step="01" title="노후 계획" description="생활비는 현재가치 기준으로 입력합니다.">
               <NumberInput
                 label="현재 나이"
+                helper="은퇴까지 준비할 수 있는 기간을 계산합니다."
                 value={form.currentAge}
                 onChange={(value) => setValue('currentAge', value)}
                 min={18}
@@ -409,6 +410,7 @@ export default function App() {
               />
               <NumberInput
                 label="희망 은퇴 나이"
+                helper="저축을 멈추고 노후생활비를 사용하기 시작하는 시점을 정합니다."
                 value={form.retirementAge}
                 onChange={(value) => setValue('retirementAge', value)}
                 min={form.currentAge + 1}
@@ -417,6 +419,7 @@ export default function App() {
               />
               <NumberInput
                 label="기대수명"
+                helper="노후자산이 버텨야 할 기간을 정합니다."
                 value={form.lifeExpectancy}
                 onChange={(value) => setValue('lifeExpectancy', value)}
                 min={form.retirementAge + 1}
@@ -425,17 +428,17 @@ export default function App() {
                 maxError="MVP에서는 기대수명을 120세까지 계산할 수 있습니다."
                 onValidityChange={(valid) => setNumberValid('lifeExpectancy', valid)}
               />
-              <MoneyInput label="희망 월 노후생활비" value={form.monthlyExpense} onChange={(value) => setValue('monthlyExpense', value)} helper="기본값 198만원 · 국민연금연구원 · 1인 적정 노후생활비 기준" />
+              <MoneyInput label="희망 월 노후생활비" value={form.monthlyExpense} onChange={(value) => setValue('monthlyExpense', value)} helper="은퇴 후 매달 필요한 자금 규모를 정합니다. · 기본값 198만원 · 국민연금연구원 1인 적정 노후생활비 기준" />
             </Section>
 
             <Section step="02" title="현재 자산" description={`현재 입력 자산 합계 ${formatInputAssetWon(totalAssets)}`}>
-              <MoneyInput label="현금·예적금" value={form.cashAssets} onChange={(value) => setValue('cashAssets', value)} />
-              <MoneyInput label="주식·ETF" value={form.stockAssets} onChange={(value) => setValue('stockAssets', value)} />
-              <MoneyInput label="퇴직연금·IRP" value={form.retirementPensionAssets} onChange={(value) => setValue('retirementPensionAssets', value)} />
-              <MoneyInput label="개인연금" value={form.privatePensionAssets} onChange={(value) => setValue('privatePensionAssets', value)} />
+              <MoneyInput label="현금·예적금" value={form.cashAssets} onChange={(value) => setValue('cashAssets', value)} helper="현재 보유한 현금성 금융자산을 노후 준비자산에 포함합니다." />
+              <MoneyInput label="주식·ETF" value={form.stockAssets} onChange={(value) => setValue('stockAssets', value)} helper="현재 보유한 투자자산을 노후 준비자산에 포함합니다." />
+              <MoneyInput label="퇴직연금·IRP" value={form.retirementPensionAssets} onChange={(value) => setValue('retirementPensionAssets', value)} helper="현재까지 쌓인 퇴직연금 자산을 노후 준비자산에 포함합니다." />
+              <MoneyInput label="개인연금" value={form.privatePensionAssets} onChange={(value) => setValue('privatePensionAssets', value)} helper="현재까지 준비한 개인연금 자산을 노후 준비자산에 포함합니다." />
               <label className="field field-span-2">
-                <span className="field-label">연금계좌 운용성향</span>
-                <span className="field-helper">퇴직연금·IRP·개인연금과 월 추가저축에 적용 · 매년 목표비중으로 리밸런싱</span>
+                <span className="field-label">자산 운용성향</span>
+                <span className="field-helper">전체 금융자산을 예적금형·주식형 중 어느 비중으로 유지할지 정합니다.</span>
                 <div className="segment-control">
                   {[
                     ['stable', '안정형', '예적금형 80 · 주식형 20'],
@@ -451,7 +454,7 @@ export default function App() {
             </Section>
 
             <Section step="03" title="앞으로의 준비" description="국민연금과 추가저축을 함께 반영합니다.">
-              <MoneyInput label="예상 국민연금 월 수령액" value={form.npsMonthly} onChange={(value) => setValue('npsMonthly', value)} helper="현재가치 기준" />
+              <MoneyInput label="예상 국민연금 월 수령액" value={form.npsMonthly} onChange={(value) => setValue('npsMonthly', value)} helper="수령 이후 매달 금융자산에서 꺼내야 할 생활비 규모를 줄입니다. · 현재가치 기준" />
               <NumberInput
                 label="국민연금 수령 시작"
                 value={form.npsStartAge}
@@ -460,10 +463,10 @@ export default function App() {
                 max={Math.min(70, form.lifeExpectancy)}
                 minError="국민연금 수령 시작은 55세 이상으로 입력해 주세요."
                 maxError={form.lifeExpectancy < 70 ? `국민연금 수령 시작은 기대수명(${form.lifeExpectancy}세) 이하여야 합니다.` : '국민연금 수령 시작은 70세 이하로 입력해 주세요.'}
-                helper="조기·연기연금 포함 · 실제 가능 연령은 출생연도·수급요건에 따라 다름"
+                helper="몇 살부터 국민연금이 노후생활비를 보완하는지 정합니다. · 조기·연기연금 포함 · 실제 가능 연령은 출생연도·수급요건에 따라 다름"
                 onValidityChange={(valid) => setNumberValid('npsStartAge', valid)}
               />
-              <MoneyInput label="월 추가 저축·투자액" value={form.monthlyContribution} onChange={(value) => setValue('monthlyContribution', value)} helper="현재부터 은퇴 직전까지만 반영" />
+              <MoneyInput label="월 추가 저축·투자액" value={form.monthlyContribution} onChange={(value) => setValue('monthlyContribution', value)} helper="은퇴 전까지 새로 쌓이는 금융자산 규모를 정합니다. · 현재부터 은퇴 직전까지만 반영" />
             </Section>
 
             {error ? <div className="error-box">{error}</div> : null}
