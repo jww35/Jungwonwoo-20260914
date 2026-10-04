@@ -477,8 +477,8 @@ export default function App() {
             <h2>숫자의 출처와 가정을<br />분리했습니다.</h2>
             <div className="method-list">
               <div><span>01</span><p><strong>예적금형 자산 2.5%</strong>한국은행 수신금리를 참고한 MVP 장기 가정</p></div>
-              <div><span>02</span><p><strong>주식 기대수익 5%</strong>장기 자본시장 전망을 참고한 중심값</p></div>
-              <div><span>03</span><p><strong>주식 변동성 25%</strong>2000~2024 KOSPI 연수익률 변동성</p></div>
+              <div><span>02</span><p><strong>주식 기대수익 8.28%</strong>JPM 2026 LTCMA · 글로벌 주식(MSCI ACWI), 원화 기준 산술 기대수익률</p></div>
+              <div><span>03</span><p><strong>주식 변동성 16.78%</strong>JPM 2026 LTCMA · 글로벌 주식(MSCI ACWI), 원화 기준 연간 변동성</p></div>
               <div><span>04</span><p><strong>물가 1.96% ± 1.42%p</strong>2015~2025 실제 CPI 기반</p></div>
               <div><span>05</span><p><strong>같은 시장 시나리오 사용</strong>조건을 바꿀 때 시장운이 아니라 선택의 차이를 비교</p></div>
             </div>
