@@ -6,10 +6,10 @@ export const MODEL_ASSUMPTIONS = Object.freeze({
   safeAssetNominalReturn: 0.025,
 
   equity: {
-    // JPM 2026 LTCMA 한국주식 원화 기준 장기 가정을 단순화한 중심값
-    expectedNominalReturn: 0.05,
-    // 2000~2024 KOSPI 연간수익률의 역사적 표준편차 약 25%
-    annualVolatility: 0.25,
+    // JPM 2026 LTCMA AC World Equity(MSCI ACWI), KRW 기준 산술 기대수익률
+    expectedNominalReturn: 0.0828,
+    // 동일 LTCMA의 KRW 기준 연간 변동성. 대응 장기 복리수익률은 약 7.0%
+    annualVolatility: 0.1678,
   },
 
   inflation: {
