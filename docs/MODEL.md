@@ -17,18 +17,18 @@
 - **ASSUMPTION**: 예금·원리금보장형 등 저위험 자산을 하나의 예적금형 자산으로 묶는다. 2.5%는 한국은행의 미래 전망치가 아니다.
 - **LINK**: https://www.bok.or.kr/portal/bbs/B0000501/view.do?menuNo=201264&nttId=10096100
 
-## 3. 주식 명목 기대수익률: 연 5%
+## 3. 주식 명목 산술 기대수익률: 연 8.28%
 
-- **SOURCE**: J.P. Morgan Asset Management의 2026 Long-Term Capital Market Assumptions 등 장기 자본시장가정(CMA). LTCMA는 10~15년 전략적 자산배분을 위한 장기 가정이다.
-- **TRANSFORMATION**: 국내 단일시장·환율/세금 미반영 MVP라는 점을 고려해 위험자산의 장기 중심값을 5%로 단순화.
-- **ASSUMPTION**: 5%는 특정 기관이 보장하거나 공표한 미래 한국주식 수익률이 아니라 제품의 명시적 모델 가정이다.
-- **LINK**: https://am.jpmorgan.com/gb/en/asset-management/adv/insights/portfolio-insights/ltcma/
+- **SOURCE**: J.P. Morgan Asset Management 2026 Long-Term Capital Market Assumptions의 AC World Equity(MSCI ACWI), Korean Won 기준. 산술 기대수익률 8.28%, 장기 복리수익률 7.00%, 연간 변동성 16.78%.
+- **TRANSFORMATION**: 본 시뮬레이션은 매년의 수익률을 직접 생성하므로 장기 복리수익률 7.00%를 고정 적용하지 않고, 이에 대응하는 연간 산술 기대수익률 8.28%를 사용한다.
+- **ASSUMPTION**: 사용자의 주식·ETF 국가별 보유비중을 별도로 입력받지 않는 MVP이므로 특정 단일 국가시장 대신 광범위한 글로벌 주식시장인 MSCI ACWI를 주식형 자산의 대표 proxy로 사용한다. Korean Won 기준 수익률은 원화 투자자 관점의 환율 변동 효과가 반영된 가정이며, 별도의 환율 시뮬레이션은 추가하지 않는다.
+- **LINK**: https://am.jpmorgan.com/ie/en/asset-management/institutional/insights/portfolio-insights/ltcma/
 
-## 4. 주식 연간 변동성: 25%
+## 4. 주식 연간 변동성: 16.78%
 
-- **SOURCE**: 2000~2024 KOSPI 연간수익률 데이터.
-- **TRANSFORMATION**: 연간수익률의 표준편차를 계산해 약 25%로 단순화.
-- **ASSUMPTION**: 과거 평균수익률 자체를 미래 기대수익률로 사용하지 않고, 역사 데이터는 위험도(변동성)를 표현하는 데 사용한다.
+- **SOURCE**: J.P. Morgan Asset Management 2026 LTCMA의 AC World Equity(MSCI ACWI), Korean Won 기준 연간 변동성.
+- **TRANSFORMATION**: 별도 단순화 없이 16.78%를 연간 수익률 분포의 표준편차로 사용한다.
+- **ASSUMPTION**: 10,000개 경로의 개별 경로마다 평균과 표준편차를 강제로 맞추지 않는다. 전체 시뮬레이션에서 생성된 연간 수익률 표본이 충분히 커질수록 설정한 산술 기대수익률 8.28%와 변동성 16.78%에 가까워지도록 한다.
 
 ## 5. 물가: 평균 1.96%, 표준편차 1.42%p
 
@@ -40,7 +40,7 @@
 
 단순 정규분포를 simple return에 바로 적용하면 -100% 미만 수익률이 나올 수 있으므로 가격이 항상 양수가 되도록 로그정규 기반의 1년 gross return을 생성합니다.
 
-로그분포의 파라미터는 simple return의 산술평균 5%, 표준편차 25%에 대응하도록 변환합니다.
+로그분포의 파라미터는 simple return의 산술평균 8.28%, 표준편차 16.78%에 대응하도록 변환합니다. 수익률이 +10%이면 자산은 1.10배, -30%이면 0.70배, -100%이면 0배가 되므로 `1 + 수익률`이 음수가 되지 않도록 하는 방식입니다.
 
 ## 7. 실질가치 기준
 
