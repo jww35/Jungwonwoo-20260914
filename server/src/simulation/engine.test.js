@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { runSimulation } from './engine.js';
+import { rebalanceManagedAssets, runSimulation } from './engine.js';
 
 const baseInput = {
   currentAge: 52,
@@ -17,6 +17,20 @@ const baseInput = {
   monthlyContribution: 1000000,
   seed: 20260914,
 };
+
+test('managed retirement assets rebalance to the selected target allocation', () => {
+  const rebalanced = rebalanceManagedAssets(800, 200, { safe: 0.5, equity: 0.5 });
+  assert.equal(rebalanced.managedSafe, 500);
+  assert.equal(rebalanced.managedEquity, 500);
+});
+
+test('direct cash and stock stay separate from the pension allocation at the starting point', () => {
+  const result = runSimulation(baseInput);
+  // cash 70m + pension/private pension 120m * 50%
+  assert.equal(result.summary.initialSafeAssets, 130000000);
+  // stock 80m + pension/private pension 120m * 50%
+  assert.equal(result.summary.initialEquityAssets, 140000000);
+});
 
 test('simulation is deterministic for the same seed', () => {
   const first = runSimulation(baseInput);
