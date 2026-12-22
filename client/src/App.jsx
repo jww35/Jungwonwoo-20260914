@@ -776,7 +776,7 @@ export default function App() {
                   <button className="feedback-submit" type="button" disabled={!feedbackRating} onClick={() => setFeedbackSubmitted(true)}>
                     응답 남기기
                   </button>
-                  <p className="feedback-note">채용 과제용 MVP라 응답은 서버에 저장하지 않습니다.</p>
+                  <p className="feedback-note">MVP라 응답은 서버에 저장하지 않습니다.</p>
                 </>
               ) : (
                 <div className="feedback-thanks">응답 감사합니다. 실제 검증에서는 이 응답과 직접 조정 행동을 함께 확인합니다.</div>
