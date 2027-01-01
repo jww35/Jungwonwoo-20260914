@@ -22,7 +22,7 @@ test('adjustment search keeps each selected lever independent', () => {
   const result = calculateAdjustments(
     baseInput,
     'maintenance',
-    0.5,
+    0.9,
     ['retirementAge', 'monthlyContribution', 'monthlyExpense'],
   );
 
