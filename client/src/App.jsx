@@ -461,7 +461,9 @@ export default function App() {
 
             {error ? <div className="error-box">{error}</div> : null}
             <button className="primary-button" type="submit" disabled={loading || hasInvalidNumberInput}>
-              {loading && !result ? '10,000개의 미래를 계산하는 중...' : '내 노후 성공확률 확인하기'}
+              {loading && !result ? (
+                <>10,000개의 미래를 계산하는 중<span className="calculation-loading-dots" aria-hidden="true">...</span></>
+              ) : '내 노후 성공확률 확인하기'}
             </button>
             <p className="form-footnote">이 결과는 투자 권유가 아닌 MVP 시뮬레이션이며, 모든 금액은 현재 구매력 기준으로 표시됩니다.</p>
           </form>
@@ -643,7 +645,7 @@ export default function App() {
                     {adjustmentError ? <div className="error-box adjustment-error">{adjustmentError}</div> : null}
                     <button className="secondary-button" type="button" onClick={handleAdjustmentCalculation} disabled={adjustmentLoading || targetPercentInvalid || targetPercentDraft === ''}>
                       {adjustmentLoading ? (
-                        <>필요한 조정폭을 계산하는 중<span className="adjustment-loading-dots" aria-hidden="true">...</span></>
+                        <>필요한 조정폭을 계산하는 중<span className="calculation-loading-dots" aria-hidden="true">...</span></>
                       ) : '조정안 계산'}
                     </button>
                   </div>
