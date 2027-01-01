@@ -642,7 +642,9 @@ export default function App() {
                     </div>
                     {adjustmentError ? <div className="error-box adjustment-error">{adjustmentError}</div> : null}
                     <button className="secondary-button" type="button" onClick={handleAdjustmentCalculation} disabled={adjustmentLoading || targetPercentInvalid || targetPercentDraft === ''}>
-                      {adjustmentLoading ? '필요한 조정폭을 계산하는 중...' : '조정안 계산'}
+                      {adjustmentLoading ? (
+                        <>필요한 조정폭을 계산하는 중<span className="adjustment-loading-dots" aria-hidden="true">...</span></>
+                      ) : '조정안 계산'}
                     </button>
                   </div>
                 ) : (
