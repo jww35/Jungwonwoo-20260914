@@ -49,3 +49,25 @@ test('higher monthly contribution does not lower median retirement assets with s
   const more = runSimulation({ ...baseInput, monthlyContribution: 1500000 });
   assert.ok(more.utilizationPlan.retirementMedian >= base.utilizationPlan.retirementMedian);
 });
+
+test('omitting the minimum ending assets gives the same result as 0', () => {
+  const omitted = runSimulation(baseInput);
+  const zero = runSimulation({ ...baseInput, minEndingAssets: 0 });
+  assert.deepEqual(omitted, zero);
+  assert.equal(zero.utilizationPlan.successRate, zero.utilizationPlan.survivalRate);
+});
+
+test('a higher minimum never raises success and never changes the asset paths', () => {
+  const base = runSimulation(baseInput);
+  const low = runSimulation({ ...baseInput, minEndingAssets: 50_000_000 });
+  const high = runSimulation({ ...baseInput, minEndingAssets: 200_000_000 });
+  assert.ok(low.utilizationPlan.successRate <= base.utilizationPlan.successRate);
+  assert.ok(high.utilizationPlan.successRate < low.utilizationPlan.successRate);
+  assert.equal(high.utilizationPlan.survivalRate, base.utilizationPlan.survivalRate);
+  assert.deepEqual(high.chartData, base.chartData);
+});
+
+test('utilization success stays at or above maintenance success with a very large minimum', () => {
+  const result = runSimulation({ ...baseInput, minEndingAssets: 1_000_000_000 });
+  assert.ok(result.utilizationPlan.successRate >= result.maintenancePlan.successRate);
+});

@@ -296,6 +296,11 @@ body { font-size: 16px; }
 .plan-definition { min-height: 48px; font-size: 15px; line-height: 1.6; }
 .simulation-count-copy { display: flex; align-items: flex-start; gap: 8px; margin-top: 4px; padding: 13px 14px; border-radius: 12px; background: #f7f8fa; color: #5e6878; font-size: 14px; line-height: 1.55; }
 .simulation-count-copy strong { color: #263146; }
+.plan-probability-breakdown { display: grid; gap: 8px; margin: 12px 0 0; padding: 13px 14px; border-radius: 12px; background: #f7f8fa; font-size: 14px; line-height: 1.55; }
+.plan-probability-breakdown > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.plan-probability-breakdown dt { color: #5e6878; min-width: 0; overflow-wrap: anywhere; }
+.plan-probability-breakdown dd { margin: 0; color: #263146; font-weight: 700; white-space: nowrap; }
+.plan-probability-breakdown > div:last-child dd { color: #008362; }
 .delta { font-size: 14px; }
 
 .asset-summary-card { margin-top: 20px; padding: 24px 26px; background: white; border: 1px solid #e7eaf0; border-radius: 20px; box-shadow: 0 16px 50px rgba(27,39,71,.035); }

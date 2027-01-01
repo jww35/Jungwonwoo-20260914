@@ -57,3 +57,16 @@ test('unreachable adjustments return the tested MVP boundary and its success rat
   assert.equal(byLever.monthlyExpense.limitValue, 1_400_000);
   assert.ok(Number.isFinite(byLever.monthlyExpense.limitSuccessRate));
 });
+
+test('adjustments take the minimum ending assets into account', () => {
+  const input = { ...baseInput, monthlyExpense: 2_500_000, monthlyContribution: 0 };
+  const base = calculateAdjustments(input, 'utilization', 0.9, ['monthlyContribution']);
+  const withMinimum = calculateAdjustments(
+    { ...input, minEndingAssets: 100_000_000 },
+    'utilization',
+    0.9,
+    ['monthlyContribution'],
+  );
+  assert.ok(withMinimum.currentSuccessRate < base.currentSuccessRate);
+  assert.ok(withMinimum.recommendations[0].to > base.recommendations[0].to);
+});

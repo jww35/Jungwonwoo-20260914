@@ -40,6 +40,8 @@ function normalizeInput(raw) {
     npsMonthly: Number(raw.npsMonthly),
     npsStartAge: Number(raw.npsStartAge),
     monthlyContribution: Number(raw.monthlyContribution),
+    // 선택 입력. 값이 없으면 0원으로 보고 기존 기준과 똑같이 판정한다.
+    minEndingAssets: Number(raw.minEndingAssets ?? 0),
     seed: Number.isFinite(Number(raw.seed)) ? Number(raw.seed) : MODEL_ASSUMPTIONS.defaultSeed,
   };
 }
@@ -65,6 +67,7 @@ export function runSimulation(rawInput, { summaryOnly = false } = {}) {
   const endingBalances = summaryOnly ? null : new Float64Array(assumptions.simulationCount);
   let maintenanceSuccessCount = 0;
   let utilizationSuccessCount = 0;
+  let survivalCount = 0;
 
   // 동일 seed를 재사용하면 What-if와 조정안 계산에서 같은 시장경로를 비교할 수 있다.
   const random = mulberry32(input.seed);
@@ -132,11 +135,13 @@ export function runSimulation(rawInput, { summaryOnly = false } = {}) {
     const endingBalance = safe + equity;
     if (!summaryOnly) endingBalances[pathIndex] = endingBalance;
 
-    // 원금 사용: 기대수명 전에 고갈되지 않으면 성공.
-    const utilizationSuccess = !depleted;
+    // 원금 사용: 기대수명 전에 고갈되지 않고, 마지막에 최소 잔존 자산 이상이 남으면 성공.
+    const survived = !depleted;
+    const utilizationSuccess = survived && endingBalance + 1e-6 >= input.minEndingAssets;
     // 자산 유지: 원금 사용 조건 + 기대수명 시 실질자산이 은퇴 시점 이상.
     const maintenanceSuccess = utilizationSuccess && endingBalance + 1e-6 >= retirementBalance;
 
+    if (survived) survivalCount += 1;
     if (utilizationSuccess) utilizationSuccessCount += 1;
     if (maintenanceSuccess) maintenanceSuccessCount += 1;
   }
@@ -178,6 +183,7 @@ export function runSimulation(rawInput, { summaryOnly = false } = {}) {
     },
     utilizationPlan: {
       successRate: utilizationSuccessCount / assumptions.simulationCount,
+      survivalRate: survivalCount / assumptions.simulationCount,
       retirementMedian: Math.round(retirementMedian),
       endingMedian: Math.round(endingMedian),
       definition: '원금까지 사용하되 기대수명 이전에는 자산이 고갈되지 않음',
@@ -194,6 +200,7 @@ export function runSimulation(rawInput, { summaryOnly = false } = {}) {
       monthlyExpense: input.monthlyExpense,
       monthlyPension: input.npsMonthly,
       postPensionMonthlyGap,
+      minEndingAssets: input.minEndingAssets,
       allocation,
     },
     assumptions: {

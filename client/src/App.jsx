@@ -6,7 +6,7 @@ import PlanCard from './components/PlanCard.jsx';
 import WhatIfSlider from './components/WhatIfSlider.jsx';
 import InfoTip from './components/InfoTip.jsx';
 import { calculateAdjustments as requestAdjustments, simulateRetirement } from './lib/api.js';
-import { formatAssetWon, formatInputAssetWon, formatMonthlyWon, formatPercent } from './lib/format.js';
+import { formatAssetWon, formatInputAssetWon, formatMonthlyWon, formatPercent, formatMinimumAssetWon } from './lib/format.js';
 
 const DEFAULT_FORM = {
   currentAge: 52,
@@ -21,6 +21,7 @@ const DEFAULT_FORM = {
   npsMonthly: 0,
   npsStartAge: 65,
   monthlyContribution: 0,
+  minEndingAssets: 0,
   seed: 20260914,
 };
 
@@ -252,15 +253,6 @@ export default function App() {
     resetWhatIfToBaseline();
   }
 
-  function changeTargetPercent(value) {
-    setTargetPercent(value);
-    setTargetPercentDraft(String(value));
-    setAdjustmentResult(null);
-    setAdjustmentError('');
-    setWhatIfVisible(false);
-    resetWhatIfToBaseline();
-  }
-
   function handleTargetPercentChange(event) {
     const digits = event.target.value.replace(/[^0-9]/g, '');
     const next = digits === '' ? '' : String(Number(digits));
@@ -398,7 +390,7 @@ export default function App() {
             </div>
             {sampleLoading ? <div className="loading-strip"><span /></div> : null}
 
-            <Section step="01" title="노후 계획" description="생활비는 현재가치 기준으로 입력합니다.">
+            <Section step="01" title="노후 계획" description="생활비와 최소 자산은 현재가치 기준으로 입력합니다.">
               <NumberInput
                 label="현재 나이"
                 value={form.currentAge}
@@ -426,6 +418,7 @@ export default function App() {
                 onValidityChange={(valid) => setNumberValid('lifeExpectancy', valid)}
               />
               <MoneyInput label="희망 월 노후생활비" value={form.monthlyExpense} onChange={(value) => setValue('monthlyExpense', value)} helper="기본값 198만원 · 국민연금연구원 1인 적정 노후생활비 기준" />
+              <MoneyInput label="남기고 싶은 최소 자산 (선택)" value={form.minEndingAssets} onChange={(value) => setValue('minEndingAssets', value)} helper="기대수명 시점 기준 · 0원이면 기존 성공 기준 적용" />
             </Section>
 
             <Section step="02" title="현재 자산" description={`현재 입력 자산 합계 ${formatInputAssetWon(totalAssets)}`}>
@@ -512,6 +505,7 @@ export default function App() {
                 tone="blue"
                 kind="maintenance"
                 simulationCount={(baselineResult ?? result).meta.simulationCount}
+                minEndingAssets={(baselineResult ?? result).summary.minEndingAssets}
               />
               <PlanCard
                 subtitle="원금 사용 플랜"
@@ -519,6 +513,7 @@ export default function App() {
                 tone="green"
                 kind="utilization"
                 simulationCount={(baselineResult ?? result).meta.simulationCount}
+                minEndingAssets={(baselineResult ?? result).summary.minEndingAssets}
               />
             </div>
 
@@ -667,7 +662,7 @@ export default function App() {
                     ) : (
                       <>
                         <div className="recommendation-title">
-                          <span>{targetPlan === 'maintenance' ? '자산 유지 플랜' : '원금 사용 플랜'} 성공확률 {targetPercent}%를 목표로 할 때</span>
+                          <span>{targetPlan === 'maintenance' ? '자산 유지 플랜' : '원금 사용 플랜'} 성공확률 {targetPercent}%를 목표로 할 때{baselineInput.minEndingAssets > 0 ? ` · 마지막에 ${formatMinimumAssetWon(baselineInput.minEndingAssets)} 이상 남기는 조건` : ''}</span>
                           <strong>다른 조건을 그대로 둔 독립적인 조정안입니다.</strong>
                         </div>
                         <div className="recommendation-grid">

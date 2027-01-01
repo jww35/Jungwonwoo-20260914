@@ -52,5 +52,11 @@ export function validateSimulationInput(input) {
     errors.push('운용성향을 선택해 주세요.');
   }
 
+  // 선택 입력이라 값이 없으면 통과시키고, 값이 있을 때만 검사한다.
+  const minEndingAssets = Number(input.minEndingAssets ?? 0);
+  if (!Number.isFinite(minEndingAssets) || minEndingAssets < 0) {
+    errors.push('남기고 싶은 최소 자산은 0원 이상으로 입력해 주세요.');
+  }
+
   return errors;
 }

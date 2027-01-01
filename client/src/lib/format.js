@@ -41,6 +41,12 @@ export function formatInputAssetWon(value) {
   return '0원';
 }
 
+// 성공 판정 금액은 사용자가 입력한 원 단위의 정확한 값으로 표기한다.
+export function formatMinimumAssetWon(value) {
+  const amount = Number(value) || 0;
+  return amount % 10000 === 0 ? formatInputAssetWon(amount) : `${amount.toLocaleString('ko-KR')}원`;
+}
+
 export function formatMonthlyWon(value) {
   const man = (Number(value) || 0) / 10000;
   return `월 ${Math.round(man).toLocaleString('ko-KR')}만 원`;
