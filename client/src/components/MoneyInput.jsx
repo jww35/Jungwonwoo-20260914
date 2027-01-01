@@ -122,7 +122,9 @@ export default function MoneyInput({ label, value, onChange, helper, suffix = '�
     const caret = event.currentTarget.selectionStart ?? raw.length;
     const digitsBeforeCaret = raw.slice(0, caret).replace(/[^0-9]/g, '').length;
     const digits = raw.replace(/[^0-9]/g, '');
-    const formatted = digits === '' ? '' : formatInputNumber(Math.max(min, parseInputNumber(digits)));
+    // 편집 중 표시값은 숫자로 변환하지 않고 문자열에만 콤마를 붙여 선행 0도 보존한다.
+    // 표시값 정규화는 handleBlur에서만 수행한다.
+    const formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     let position = caretPositionAfterDigits(formatted, digitsBeforeCaret);
 
     if (formatted !== draft) {
